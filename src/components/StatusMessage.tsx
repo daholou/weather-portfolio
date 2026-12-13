@@ -6,9 +6,9 @@ interface Props {
 }
 
 const STYLES = {
-  info: 'border-slate-200 bg-white text-slate-600',
-  loading: 'border-slate-200 bg-white text-slate-500 animate-pulse',
-  error: 'border-red-200 bg-red-50 text-red-800',
+  info: 'border-line bg-surface text-ink-muted',
+  loading: 'border-line bg-surface text-ink-subtle animate-pulse',
+  error: 'border-danger-line bg-danger-bg text-danger-ink',
 };
 
 export function StatusMessage({ kind, children }: Props) {

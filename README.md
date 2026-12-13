@@ -6,6 +6,7 @@ How much should you trust a weather forecast? When independent models agree, the
 - The chart shows each model's line and the min–max spread for temperature, precipitation or wind, with an hourly agreement strip below it.
 - **Demo Mode** uses seeded, repeatable sample data and makes no network requests. Turn it on with the toggle or with `?demo=1` in the URL.
 - **English and French**: switch with the EN | FR control, or with `?lang=fr` / `?lang=en` in the URL. The choice is remembered, and dates, numbers and country names follow the language.
+- **Light, dark or system theme**: pick one with the sun / moon / screen control, or with `?theme=dark` / `?theme=light` / `?theme=system` in the URL. System is the default and follows your OS live. The chart colors are adjusted for each theme so they stay readable and colorblind-safe.
 
 Built with React, TypeScript, Vite, Tailwind CSS, Recharts, i18next and Vitest.
 

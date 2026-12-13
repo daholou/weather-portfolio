@@ -11,6 +11,12 @@ export const en = {
     demoMode: 'Demo Mode',
     language: 'Language',
   },
+  theme: {
+    label: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
+  },
   search: {
     label: 'Search a city',
     placeholder: 'Search a city…',

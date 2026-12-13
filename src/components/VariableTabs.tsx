@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { VARIABLES, type Variable } from '../types/weather';
+import { segmentButton, segmentGroup } from './ui';
 
 interface Props {
   value: Variable;
@@ -9,7 +10,7 @@ interface Props {
 export function VariableTabs({ value, onChange }: Props) {
   const { t } = useTranslation();
   return (
-    <div role="tablist" aria-label={t('variables.label')} className="inline-flex rounded-lg bg-slate-100 p-1">
+    <div role="tablist" aria-label={t('variables.label')} className={segmentGroup}>
       {VARIABLES.map((v) => (
         <button
           key={v}
@@ -17,7 +18,7 @@ export function VariableTabs({ value, onChange }: Props) {
           role="tab"
           aria-selected={v === value}
           onClick={() => onChange(v)}
-          className={`rounded-md px-3 py-1.5 text-sm ${v === value ? 'bg-white font-medium shadow-sm' : 'text-slate-600'}`}
+          className={`${segmentButton(v === value)} px-3 py-1.5 text-sm`}
         >
           {t(`variables.${v}`)}
         </button>

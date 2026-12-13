@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Card } from './Card';
 import type { HourScore } from '../lib/agreement';
 import { buildChartRows } from '../lib/chartData';
 import { VARIABLE_UNITS, type MultiModelForecast, type Variable } from '../types/weather';
@@ -19,13 +20,13 @@ export function ForecastPanel({ forecast, hourScores }: Props) {
   const unit = VARIABLE_UNITS[variable];
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <Card>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-medium">{t('chart.heading')}</h2>
         <VariableTabs value={variable} onChange={setVariable} />
       </div>
       <SpreadChart rows={rows} unit={unit} />
       <HourlyTable rows={rows} unit={unit} />
-    </section>
+    </Card>
   );
 }

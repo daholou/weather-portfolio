@@ -14,6 +14,12 @@ export const fr = {
     demoMode: 'Mode démo',
     language: 'Langue',
   },
+  theme: {
+    label: 'Thème',
+    light: 'Clair',
+    dark: 'Sombre',
+    system: 'Système',
+  },
   search: {
     label: 'Rechercher une ville',
     placeholder: 'Rechercher une ville…',

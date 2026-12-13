@@ -17,10 +17,10 @@ export function HourlyTable({ rows, unit }: Props) {
   const cell = 'px-3 py-1.5 text-right';
   return (
     <details className="mt-4 text-sm">
-      <summary className="cursor-pointer text-slate-600">{t('table.toggle')}</summary>
-      <div className="mt-2 max-h-80 overflow-auto rounded-lg border border-slate-200">
+      <summary className="cursor-pointer text-ink-muted">{t('table.toggle')}</summary>
+      <div className="mt-2 max-h-80 overflow-auto rounded-lg border border-line">
         <table className="w-full text-left text-xs tabular-nums">
-          <thead className="sticky top-0 bg-slate-50 text-slate-600">
+          <thead className="sticky top-0 bg-surface-muted text-ink-muted">
             <tr>
               <th className="px-3 py-2">{t('table.time')}</th>
               {MODEL_IDS.map((m) => (
@@ -34,7 +34,7 @@ export function HourlyTable({ rows, unit }: Props) {
             {rows.map((r) => {
               const label = trustLabel(r.score);
               return (
-                <tr key={r.time} className="border-t border-slate-100">
+                <tr key={r.time} className="border-t border-line/60">
                   <td className="px-3 py-1.5">{formatHour(r.time, language)}</td>
                   {MODEL_IDS.map((m) => (
                     <td key={m} className={cell}>{formatValue(r[m], unit, language)}</td>

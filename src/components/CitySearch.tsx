@@ -49,18 +49,18 @@ export function CitySearch({ source, onSelect }: Props) {
           setActive(0);
         }}
         onKeyDown={onKeyDown}
-        className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+        className="w-full rounded-lg border border-line-strong bg-surface px-4 py-2.5 shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
       />
       {open && (
         <ul
           id="city-results"
           role="listbox"
-          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"
+          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-line bg-surface shadow-lg"
         >
-          {loading && <li className="px-4 py-2 text-sm text-slate-500">{t('search.searching')}</li>}
-          {error && <li className="px-4 py-2 text-sm text-red-700">{errorText(error)}</li>}
+          {loading && <li className="px-4 py-2 text-sm text-ink-subtle">{t('search.searching')}</li>}
+          {error && <li className="px-4 py-2 text-sm text-danger-ink">{errorText(error)}</li>}
           {!loading && !error && results.length === 0 && (
-            <li className="px-4 py-2 text-sm text-slate-500">{t('search.noResults')}</li>
+            <li className="px-4 py-2 text-sm text-ink-subtle">{t('search.noResults')}</li>
           )}
           {!loading &&
             results.map((c, i) => (
@@ -73,7 +73,7 @@ export function CitySearch({ source, onSelect }: Props) {
                   choose(c);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer px-4 py-2 text-sm ${i === active ? 'bg-blue-50' : ''}`}
+                className={`cursor-pointer px-4 py-2 text-sm ${i === active ? 'bg-accent-soft' : ''}`}
               >
                 {cityLabel(c, language)}
               </li>

@@ -49,7 +49,12 @@ src/
 - **Multi-model request:** one forecast call with `models=ecmwf_ifs025,icon_seamless,gfs_seamless`. Open-Meteo returns each series with a model suffix (e.g. `temperature_2m_icon_seamless`); `mapForecast` in `src/api/forecast.ts` turns these into `HourlyPoint.values[model][variable]`, with `null` for missing values.
 - **Sources:** `WeatherSource` (`src/types/weather.ts`) is implemented by `liveSource` (`src/api/liveSource.ts`) and `demoSource` (`src/demo/demoSource.ts`). `useWeatherSource(demo)` picks one; `useCitySearch` and `useForecast` take the source as an argument.
 - **Scoring** (`src/lib/agreement.ts`): per hour and variable, spread = max − min across models that have a value (fewer than 2 → `null`). The spread maps linearly to 100 at the "good" threshold and 0 at the "bad" one. Precipitation is capped at 50 when models disagree on rain vs. no rain. The hourly score is a weighted mean (temperature 0.4, precipitation 0.35, wind 0.25), rescaled to the variables present. `summarize` gives overall and per-day means and High (≥ 75) / Medium (≥ 50) / Low labels. All thresholds and weights live in `AGREEMENT_CONFIG`.
-- **Chart colors** (`src/components/theme.ts`): the models use categorical slots 1–3 of the validated dataviz palette; agreement levels use status colors and always appear next to a text label. The chart has a legend, a tooltip and a data-table view.
+- **Chart colors** (`src/components/theme.ts`): `CHART_THEMES` holds one palette per theme. The models use categorical slots 1–3 of the validated dataviz palette (its light and dark columns); agreement levels use status colors and always appear next to a text label. Components get the palette from `useChartTheme()`. The chart has a legend, a tooltip and a data-table view.
+- **Theme** (light / dark / system):
+  - Rules live in `src/lib/theme.ts`: `resolveInitialPreference` checks `?theme=`, then `localStorage` (`trust-meter:theme`), else `'system'`; `resolveTheme` turns a preference into the theme to show.
+  - `useTheme()` (`src/hooks/useTheme.ts`) is a shared store. It toggles `.dark` on `<html>`, updates `<meta name="theme-color">`, saves the choice and follows OS changes while on System.
+  - An inline script in `index.html` applies `.dark` before first paint so there is no flash. It duplicates the rules in `lib/theme.ts`; `src/lib/theme.test.ts` runs it against every case and fails if the two drift apart.
+  - Colors are semantic tokens defined in `src/index.css` (`@theme`, with `.dark` overrides): `page`, `surface`, `surface-muted`, `surface-raised`, `ink`, `ink-muted`, `ink-subtle`, `line`, `line-strong`, `accent`, `accent-soft`, `on-accent`, `danger-*`.
 - **Languages** (`src/i18n/`): `locales/en.ts` is the source of truth. `locales/fr.ts` must match its keys exactly (`satisfies Translations`, so a missing or extra key fails `tsc`). `i18next.d.ts` types `t()` keys. The starting language is chosen by `resolveInitialLanguage` (`src/lib/language.ts`): `?lang=` in the URL, then `localStorage` (`trust-meter:lang`), then the browser language, else English. `useLanguage()` switches and saves it; the `languageChanged` handler in `src/i18n/index.ts` keeps `<html lang>` and `document.title` in sync. City search sends the UI language to Open-Meteo geocoding; country names come from `Intl.DisplayNames` via `countryName()` when a `countryCode` is known.
 - **Errors** are stored as `ErrorInfo` (`src/lib/errors.ts`: a translation key plus parameters), not as English text. `useErrorText()` renders them in the current language.
 - Handle loading, error and empty states explicitly. API failures must show a readable message, not a blank screen.
@@ -103,6 +108,15 @@ What is checked, and what isn't:
 - Cover edge cases: missing or null fields, extreme values, boundaries of scoring thresholds and empty arrays.
 - Add a test that checks the demo generator is deterministic (same seed → same output).
 
+### Theme (light/dark)
+
+- **Every new UI element must look right in both themes.** Use the semantic color classes (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`, …). Never use raw palette classes such as `bg-white`, `text-slate-600` or `border-gray-200`, and don't add `dark:` variants as a workaround. If no token fits, add one to `src/index.css` with both a light and a `.dark` value.
+- Dark text colors must keep at least 4.5:1 contrast on the surface they sit on.
+- **Chart and inline-style colors** (anything passed as a prop or `style`, such as Recharts `stroke` or `fill`) come from `useChartTheme()`, never as hex values in a component. A new chart color needs a value for both themes in `CHART_THEMES`. Run the dataviz validator for each mode against that mode's surface (`--mode light --surface #ffffff` and `--mode dark --surface #131a26`) before using it.
+- Recharts adds default colors of its own (cursor, outlines, active dots). Override them with theme colors and check them in dark mode.
+- Reuse `Card` (`src/components/Card.tsx`) for panels and `segmentGroup` / `segmentButton()` (`src/components/ui.ts`) for segmented controls instead of copying their class strings.
+- If you change the theme rules or the storage key, update `lib/theme.ts` and the inline script in `index.html` together. The theme test will fail otherwise.
+
 ### Components
 
 - Keep components small and focused: roughly under 100 lines, one responsibility each. Split them when they grow.
@@ -122,5 +136,7 @@ npm run lint
 ```
 
 If the feature adds or changes any text, also check it in the running app with the language set to FR, using `?lang=fr`. Every new string must appear in French, and French text, which is often longer, must not overflow or wrap badly.
+
+If the feature adds or changes any UI, also check it with `?theme=dark` and `?theme=light`. Nothing should stay white or unreadable in dark mode, including hover states and tooltips.
 
 Fix any type errors, build failures, failing tests or lint errors before reporting the work as done. List any new French strings you were unsure about so the user can review them. If something can't be fixed, say so plainly and include the output. Update this file if the feature changes commands or architecture.

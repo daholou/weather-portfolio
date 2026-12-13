@@ -1,9 +1,12 @@
+import { useTranslation } from 'react-i18next';
+
 interface Props {
   enabled: boolean;
   onChange: (on: boolean) => void;
 }
 
 export function DemoToggle({ enabled, onChange }: Props) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -17,7 +20,7 @@ export function DemoToggle({ enabled, onChange }: Props) {
           className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-4' : ''}`}
         />
       </span>
-      Demo Mode
+      {t('controls.demoMode')}
     </button>
   );
 }

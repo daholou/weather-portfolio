@@ -5,8 +5,9 @@ How much should you trust a weather forecast? When independent models agree, the
 - City search and forecasts come from [Open-Meteo](https://open-meteo.com/). No API key is needed.
 - The chart shows each model's line and the min–max spread for temperature, precipitation or wind, with an hourly agreement strip below it.
 - **Demo Mode** uses seeded, repeatable sample data and makes no network requests. Turn it on with the toggle or with `?demo=1` in the URL.
+- **English and French**: switch with the EN | FR control, or with `?lang=fr` / `?lang=en` in the URL. The choice is remembered, and dates, numbers and country names follow the language.
 
-Built with React, TypeScript, Vite, Tailwind CSS, Recharts and Vitest.
+Built with React, TypeScript, Vite, Tailwind CSS, Recharts, i18next and Vitest.
 
 ## Run it
 

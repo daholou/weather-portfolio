@@ -1,3 +1,5 @@
+import type { Language } from '../lib/language';
+
 export type ModelId = 'ecmwf' | 'icon' | 'gfs';
 export type Variable = 'temperature' | 'precipitation' | 'wind';
 
@@ -10,16 +12,18 @@ export const MODEL_LABELS: Record<ModelId, string> = {
   gfs: 'NOAA GFS',
 };
 
-export const VARIABLE_META: Record<Variable, { label: string; unit: string }> = {
-  temperature: { label: 'Temperature', unit: '°C' },
-  precipitation: { label: 'Precipitation', unit: 'mm' },
-  wind: { label: 'Wind', unit: 'km/h' },
+export const VARIABLE_UNITS: Record<Variable, string> = {
+  temperature: '°C',
+  precipitation: 'mm',
+  wind: 'km/h',
 };
 
 export interface City {
   id: number;
   name: string;
   country: string;
+  /** ISO 3166-1 alpha-2, used to show the country name in the UI language. */
+  countryCode?: string;
   admin1?: string;
   latitude: number;
   longitude: number;
@@ -39,7 +43,12 @@ export interface MultiModelForecast {
   hours: HourlyPoint[];
 }
 
+export interface SearchOptions {
+  language?: Language;
+  signal?: AbortSignal;
+}
+
 export interface WeatherSource {
-  searchCities(query: string, signal?: AbortSignal): Promise<City[]>;
+  searchCities(query: string, options?: SearchOptions): Promise<City[]>;
   getForecast(city: City, signal?: AbortSignal): Promise<MultiModelForecast>;
 }

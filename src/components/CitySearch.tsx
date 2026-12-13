@@ -1,5 +1,9 @@
 import { useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useCitySearch } from '../hooks/useCitySearch';
+import { useErrorText } from '../hooks/useErrorText';
+import { useLanguage } from '../hooks/useLanguage';
+import { cityLabel } from '../lib/format';
 import type { City, WeatherSource } from '../types/weather';
 
 interface Props {
@@ -7,12 +11,13 @@ interface Props {
   onSelect: (city: City) => void;
 }
 
-const cityLabel = (c: City) => [c.name, c.admin1, c.country].filter(Boolean).join(', ');
-
 export function CitySearch({ source, onSelect }: Props) {
+  const { t } = useTranslation();
+  const [language] = useLanguage();
+  const errorText = useErrorText();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const { results, loading, error } = useCitySearch(source, query);
+  const { results, loading, error } = useCitySearch(source, query, language);
   const open = query.trim().length >= 2;
 
   const choose = (city: City) => {
@@ -36,8 +41,8 @@ export function CitySearch({ source, onSelect }: Props) {
         role="combobox"
         aria-expanded={open}
         aria-controls="city-results"
-        aria-label="Search a city"
-        placeholder="Search a city…"
+        aria-label={t('search.label')}
+        placeholder={t('search.placeholder')}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -52,10 +57,10 @@ export function CitySearch({ source, onSelect }: Props) {
           role="listbox"
           className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"
         >
-          {loading && <li className="px-4 py-2 text-sm text-slate-500">Searching…</li>}
-          {error && <li className="px-4 py-2 text-sm text-red-700">{error}</li>}
+          {loading && <li className="px-4 py-2 text-sm text-slate-500">{t('search.searching')}</li>}
+          {error && <li className="px-4 py-2 text-sm text-red-700">{errorText(error)}</li>}
           {!loading && !error && results.length === 0 && (
-            <li className="px-4 py-2 text-sm text-slate-500">No matching city.</li>
+            <li className="px-4 py-2 text-sm text-slate-500">{t('search.noResults')}</li>
           )}
           {!loading &&
             results.map((c, i) => (
@@ -70,7 +75,7 @@ export function CitySearch({ source, onSelect }: Props) {
                 onMouseEnter={() => setActive(i)}
                 className={`cursor-pointer px-4 py-2 text-sm ${i === active ? 'bg-blue-50' : ''}`}
               >
-                {cityLabel(c)}
+                {cityLabel(c, language)}
               </li>
             ))}
         </ul>

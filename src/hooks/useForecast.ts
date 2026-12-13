@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { scoreHours, summarize } from '../lib/agreement';
 import type { City, MultiModelForecast, WeatherSource } from '../types/weather';
-import { errorMessage } from './errorMessage';
+import { toErrorInfo, type ErrorInfo } from '../lib/errors';
 
 interface ForecastState {
   source: WeatherSource | null;
   city: City | null;
   data: MultiModelForecast | null;
-  error: string | null;
+  error: ErrorInfo | null;
 }
 
 export function useForecast(source: WeatherSource, city: City | null) {
@@ -18,7 +18,7 @@ export function useForecast(source: WeatherSource, city: City | null) {
     const ctrl = new AbortController();
     source.getForecast(city, ctrl.signal).then(
       (data) => !ctrl.signal.aborted && setState({ source, city, data, error: null }),
-      (err) => !ctrl.signal.aborted && setState({ source, city, data: null, error: errorMessage(err) }),
+      (err) => !ctrl.signal.aborted && setState({ source, city, data: null, error: toErrorInfo(err) }),
     );
     return () => ctrl.abort();
   }, [source, city]);

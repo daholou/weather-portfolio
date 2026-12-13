@@ -43,4 +43,9 @@ describe('searchDemoCities', () => {
     expect(searchDemoCities('japan').map((c) => c.name)).toEqual(['Tokyo']);
     expect(searchDemoCities('p')).toEqual([]);
   });
+
+  it('matches country names in the UI language', () => {
+    expect(searchDemoCities('allemagne', 'fr').map((c) => c.name)).toEqual(['Berlin']);
+    expect(searchDemoCities('allemagne', 'en')).toEqual([]);
+  });
 });

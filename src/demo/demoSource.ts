@@ -4,8 +4,8 @@ import { generateForecast } from './generate';
 
 /** Offline source: no network, deterministic output. */
 export const demoSource: WeatherSource = {
-  async searchCities(query) {
-    return searchDemoCities(query);
+  async searchCities(query, options) {
+    return searchDemoCities(query, options?.language);
   },
   async getForecast(city) {
     return { city, hours: generateForecast(city) };

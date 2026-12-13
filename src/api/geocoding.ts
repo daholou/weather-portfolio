@@ -1,4 +1,5 @@
-import type { City } from '../types/weather';
+import type { Language } from '../lib/language';
+import type { City, SearchOptions } from '../types/weather';
 import { getJson } from './http';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -7,14 +8,15 @@ interface RawGeoResult {
   id: number;
   name: string;
   country?: string;
+  country_code?: string;
   admin1?: string;
   latitude: number;
   longitude: number;
   timezone?: string;
 }
 
-export function buildGeocodingUrl(query: string): string {
-  const params = new URLSearchParams({ name: query, count: '5', language: 'en', format: 'json' });
+export function buildGeocodingUrl(query: string, language: Language = 'en'): string {
+  const params = new URLSearchParams({ name: query, count: '5', language, format: 'json' });
   return `${GEOCODING_URL}?${params}`;
 }
 
@@ -25,6 +27,7 @@ export function mapGeocoding(raw: unknown): City[] {
     id: r.id,
     name: r.name,
     country: r.country ?? '',
+    countryCode: r.country_code,
     admin1: r.admin1,
     latitude: r.latitude,
     longitude: r.longitude,
@@ -32,7 +35,7 @@ export function mapGeocoding(raw: unknown): City[] {
   }));
 }
 
-export async function searchCities(query: string, signal?: AbortSignal): Promise<City[]> {
+export async function searchCities(query: string, { language, signal }: SearchOptions = {}): Promise<City[]> {
   if (query.trim().length < 2) return [];
-  return mapGeocoding(await getJson(buildGeocodingUrl(query.trim()), signal));
+  return mapGeocoding(await getJson(buildGeocodingUrl(query.trim(), language), signal));
 }

@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { DemoToggle } from './DemoToggle';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface Props {
   demo: boolean;
@@ -6,15 +8,17 @@ interface Props {
 }
 
 export function Header({ demo, onDemoChange }: Props) {
+  const { t } = useTranslation();
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Forecast Trust Meter</h1>
-        <p className="text-sm text-slate-600">
-          How closely ECMWF, DWD ICON and NOAA GFS agree, hour by hour.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t('app.title')}</h1>
+        <p className="text-sm text-slate-600">{t('app.subtitle')}</p>
       </div>
-      <DemoToggle enabled={demo} onChange={onDemoChange} />
+      <div className="flex items-center gap-4">
+        <DemoToggle enabled={demo} onChange={onDemoChange} />
+        <LanguageSwitcher />
+      </div>
     </header>
   );
 }

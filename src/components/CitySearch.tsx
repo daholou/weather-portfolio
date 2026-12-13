@@ -1,0 +1,80 @@
+import { useState, type KeyboardEvent } from 'react';
+import { useCitySearch } from '../hooks/useCitySearch';
+import type { City, WeatherSource } from '../types/weather';
+
+interface Props {
+  source: WeatherSource;
+  onSelect: (city: City) => void;
+}
+
+const cityLabel = (c: City) => [c.name, c.admin1, c.country].filter(Boolean).join(', ');
+
+export function CitySearch({ source, onSelect }: Props) {
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const { results, loading, error } = useCitySearch(source, query);
+  const open = query.trim().length >= 2;
+
+  const choose = (city: City) => {
+    onSelect(city);
+    setQuery('');
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') setActive((i) => Math.min(i + 1, results.length - 1));
+    else if (e.key === 'ArrowUp') setActive((i) => Math.max(i - 1, 0));
+    else if (e.key === 'Enter' && results[active]) choose(results[active]);
+    else if (e.key === 'Escape') setQuery('');
+    else return;
+    e.preventDefault();
+  };
+
+  return (
+    <div className="relative">
+      <input
+        type="search"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="city-results"
+        aria-label="Search a city"
+        placeholder="Search a city…"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(0);
+        }}
+        onKeyDown={onKeyDown}
+        className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+      />
+      {open && (
+        <ul
+          id="city-results"
+          role="listbox"
+          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"
+        >
+          {loading && <li className="px-4 py-2 text-sm text-slate-500">Searching…</li>}
+          {error && <li className="px-4 py-2 text-sm text-red-700">{error}</li>}
+          {!loading && !error && results.length === 0 && (
+            <li className="px-4 py-2 text-sm text-slate-500">No matching city.</li>
+          )}
+          {!loading &&
+            results.map((c, i) => (
+              <li
+                key={c.id}
+                role="option"
+                aria-selected={i === active}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  choose(c);
+                }}
+                onMouseEnter={() => setActive(i)}
+                className={`cursor-pointer px-4 py-2 text-sm ${i === active ? 'bg-blue-50' : ''}`}
+              >
+                {cityLabel(c)}
+              </li>
+            ))}
+        </ul>
+      )}
+    </div>
+  );
+}
